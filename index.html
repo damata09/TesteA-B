@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OfficeSupply Online - Redirecionamento A/B</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .loader {
+            text-align: center;
+        }
+        .loader p {
+            margin-top: 15px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="loader">
+        <p>Carregando experiência personalizada...</p>
+    </div>
+
+    <script>
+        (function () {
+            var STORAGE_KEY = 'ab_test_kit_premium_version';
+            var TEST_NAME = 'kit_premium_value_communication';
+            var version;
+
+            var stored = localStorage.getItem(STORAGE_KEY);
+            if (stored === 'A' || stored === 'B') {
+                version = stored;
+            } else {
+                version = Math.random() < 0.5 ? 'A' : 'B';
+                localStorage.setItem(STORAGE_KEY, version);
+            }
+
+            if (typeof gtag === 'function') {
+                gtag('event', 'ab_test_assignment', {
+                    test_name: TEST_NAME,
+                    variant: version
+                });
+            }
+
+            if (typeof window.clarity === 'function') {
+                window.clarity('set', 'ab_variant', version);
+            }
+
+            console.log('[A/B Test]', TEST_NAME, '→ Versão', version);
+
+            var destination = version === 'A'
+                ? 'product-page-control.html'
+                : 'product-page-variant.html';
+
+            window.location.replace(destination);
+        })();
+    </script>
+</body>
+</html>
